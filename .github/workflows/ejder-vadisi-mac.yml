@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   mac:
-    runs-on: macos-14
+    runs-on: macos-latest
     defaults:
       run:
         working-directory: ejder-vadisi/desktop
