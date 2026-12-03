@@ -46,13 +46,13 @@ function buildTextures(){
 const AS={};
 async function loadAssets(onP){
   const gl=new THREE.GLTFLoader(),tl=new THREE.TextureLoader();
-  const J=[['soldier','Soldier.glb'],['xbot','Xbot.glb'],['horse','Horse.glb'],['fox','Fox.glb'],['parrot','Parrot.glb'],['rock1','rock1.glb'],['rock2','rock2.glb'],['rock3','rock3.glb'],
-    ['grass','grass.glb'],['fw','flower_white.glb'],['fb','flower_blue.glb'],['fy','flower_yellow.glb']];
+  const J=[['soldier','Soldier.json'],['xbot','Xbot.json'],['horse','Horse.json'],['fox','Fox.json'],['parrot','Parrot.json'],['rock1','rock1.json'],['rock2','rock2.json'],['rock3','rock3.json'],
+    ['grass','grass.json'],['fw','flower_white.json'],['fb','flower_blue.json'],['fy','flower_yellow.json']];
   const TX=[['grassT','grass.jpg',1],['dirt','dirt_color.jpg',1],['dirtN','dirt_normal.jpg',0],['waterN','waternormals.jpg',0]];
   let n=0;const tot=J.length+TX.length+1;const step=()=>onP&&onP(++n/tot);
   await Promise.all([...J.map(async([k,f])=>{AS[k]=await gl.loadAsync('assets/'+f);step();}),
     ...TX.map(async([k,f,srgb])=>{const t=await tl.loadAsync('assets/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AS[k]=t;step();}),
-    (async()=>{AS.hdr=await new THREE.RGBELoader().loadAsync('assets/quarry_01_1k.hdr');AS.hdr.mapping=THREE.EquirectangularReflectionMapping;step();})()]);
+    (async()=>{const r=await fetch('assets/quarry_01_1k.json');const bin=Uint8Array.from(atob((await r.json()).hdr),c=>c.charCodeAt(0));const ld=new THREE.RGBELoader();const d=ld.parse(bin.buffer);const t=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=true;t.needsUpdate=true;AS.hdr=t;AS.hdr.mapping=THREE.EquirectangularReflectionMapping;step();})()]);
 }
 const firstMesh=gl=>{let m=null;gl.scene.traverse(o=>{if(!m&&o.isMesh)m=o;});return m;};
 const meshes=gl=>{const a=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)a.push(o);});return a;};
