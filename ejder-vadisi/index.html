@@ -183,6 +183,7 @@ select,.num{background:#0006;border:1px solid var(--line);border-radius:5px;colo
 #dead .btns{justify-content:center}
 .btn.on{border-color:var(--gold);color:var(--gold)}
 #loading{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:var(--ink);font-family:var(--display);color:var(--gold);font-size:22px}
+.load{padding:6px 0}.lbar{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden;border:1px solid #d8b45a55}.lbar i{display:block;height:100%;background:linear-gradient(90deg,#8f7536,#ffd34d);transition:width .2s}
 </style>
 
 <div id="game">
@@ -241,7 +242,7 @@ select,.num{background:#0006;border:1px solid var(--line);border-radius:5px;colo
     <div class="st">
       <div class="seal">龍</div>
       <h1>Ejder Vadisi</h1>
-      <p class="sub">Vadiye lanetli taşlar düştü. Taşların çevresinde canavarlar uyanıyor, Kül Diyarı'nda kara bir ejder kanat çırpıyor. Bir sınıf seç, köyün bilgesinden görev al, taşları parçala, ekipmanını +9'a kadar güçlendir.</p>
+      <p class="sub">Vadiye lanetli taşlar düştü. Taşların çevresinde canavarlar uyanıyor, Kül Diyarı'nda lavdan doğan bir titan uyanıyor. Bir sınıf seç, köyün bilgesinden görev al, taşları parçala, ekipmanını +9'a kadar güçlendir.</p>
       <div id="contBox"></div>
       <div class="classes" id="classes"></div>
       <div class="namebox"><label for="nameIn" class="muted">Karakter adı</label><input id="nameIn" maxlength="14" value="Gezgin" autocomplete="off"><button class="btn red big" id="go">Maceraya Başla</button></div>
@@ -250,16 +251,5 @@ select,.num{background:#0006;border:1px solid var(--line);border-radius:5px;colo
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/GammaCorrectionShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Sky.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="js/data.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/world.js"></script>
-<script src="js/game.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module" src="js/boot.js"></script>

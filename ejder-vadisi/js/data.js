@@ -11,7 +11,7 @@ function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274
 
 const ZONES=[
   {name:'Huzur Köyü',max:8,rec:'Güvenli bölge',music:'village'},
-  {name:'Bambu Ormanı',max:20,rec:'Sv. 1–15',music:'forest'},
+  {name:'Kadim Orman',max:20,rec:'Sv. 1–15',music:'forest'},
   {name:'Kızıl Tepeler',max:32,rec:'Sv. 15–30',music:'hills'},
   {name:'Gölge Bataklığı',max:44,rec:'Sv. 30–45',music:'swamp'},
   {name:'Kül Diyarı',max:999,rec:'Sv. 45–70',music:'ash'},
@@ -33,25 +33,25 @@ const SKILL_UNLOCK=[1,3,6,10,15,25];
 /* ---------- Canavarlar ---------- */
 const MT={
   kurt:{n:'Gri Kurt',lvl:2,look:'wolf',size:16,speed:95,band:[9,12.5]},
-  domuz:{n:'Yaban Domuzu',lvl:5,look:'boar',size:19,speed:88,band:[12,15]},
-  bambu:{n:'Bambu Ruhu',lvl:9,look:'bambu',size:17,speed:85,aggro:1,ranged:1,band:[14.5,17.5]},
-  ayi:{n:'Orman Ayısı',lvl:13,look:'bear',size:26,speed:82,aggro:1,band:[17,19.6]},
+  domuz:{n:'Kızıl Tilki',lvl:5,look:'boar',size:19,speed:88,band:[12,15]},
+  bambu:{n:'Orman Ruhu',lvl:9,look:'bambu',size:17,speed:85,aggro:1,ranged:1,band:[14.5,17.5]},
+  ayi:{n:'Kara Kurt',lvl:13,look:'bear',size:26,speed:82,aggro:1,band:[17,19.6]},
   haydut:{n:'Dağ Haydudu',lvl:16,look:'bandit',size:17,speed:100,aggro:1,band:[20.6,23.5]},
   golem:{n:'Kaya Golemi',lvl:20,look:'golem',size:24,speed:60,band:[23,26.5]},
-  kaplan:{n:'Kızıl Kaplan',lvl:24,look:'tiger',size:20,speed:125,aggro:1,band:[26,29.5]},
+  kaplan:{n:'Kızıl Çakal',lvl:24,look:'tiger',size:20,speed:125,aggro:1,band:[26,29.5]},
   okcu:{n:'Haydut Okçusu',lvl:27,look:'archerb',size:17,speed:95,aggro:1,ranged:1,band:[28.5,31.6]},
   hayalet:{n:'Bataklık Hayaleti',lvl:31,look:'ghost',size:18,speed:90,aggro:1,band:[32.6,35.5]},
-  kurbaga:{n:'Zehirli Kurbağa',lvl:34,look:'frog',size:18,speed:80,aggro:1,band:[35,38]},
+  kurbaga:{n:'Bataklık Gulyabanisi',lvl:34,look:'frog',size:18,speed:80,aggro:1,band:[35,38]},
   iblis:{n:'Gölge İblisi',lvl:38,look:'demon',size:19,speed:105,aggro:1,ranged:1,band:[37.5,41]},
   kemik:{n:'Kemik Savaşçı',lvl:42,look:'skeleton',size:18,speed:95,aggro:1,band:[40.5,43.6]},
   kulgolem:{n:'Kül Golemi',lvl:47,look:'ashgolem',size:26,speed:62,aggro:1,band:[44.6,49]},
   alev:{n:'Alev Ruhu',lvl:51,look:'flame',size:18,speed:95,aggro:1,ranged:1,band:[48,54]},
-  lavkaplan:{n:'Lav Kaplanı',lvl:55,look:'lavatiger',size:22,speed:130,aggro:1,band:[52,60]},
+  lavkaplan:{n:'Kül Tazısı',lvl:55,look:'lavatiger',size:22,speed:130,aggro:1,band:[52,60]},
   sovalye:{n:'Kara Şövalye',lvl:59,look:'knight',size:19,speed:100,aggro:1,band:[56,74]},
   kurtlider:{n:'Kurt Lideri',lvl:14,look:'wolfking',size:30,speed:118,aggro:1,boss:1,pos:[14,-12],adds:'kurt'},
   reis:{n:'Haydut Reisi',lvl:29,look:'banditking',size:28,speed:105,aggro:1,boss:1,pos:[-24,18],adds:'haydut'},
-  cadi:{n:'Bataklık Cadısı',lvl:44,look:'witch',size:24,speed:90,aggro:1,boss:1,ranged:1,pos:[29,-29],adds:'hayalet'},
-  ejder:{n:'Kara Ejder',lvl:62,look:'dragon',size:54,speed:90,aggro:1,boss:1,ranged:1,pos:[43,43]},
+  cadi:{n:'Gölge Kahini',lvl:44,look:'witch',size:24,speed:90,aggro:1,boss:1,ranged:1,pos:[29,-29],adds:'hayalet'},
+  ejder:{n:'Kül Titanı',lvl:62,look:'dragon',size:54,speed:90,aggro:1,boss:1,ranged:1,pos:[43,43]},
 };
 const ZONE_MON=[[],['kurt','domuz','bambu','ayi'],['haydut','golem','kaplan','okcu'],['hayalet','kurbaga','iblis','kemik'],['kulgolem','alev','lavkaplan','sovalye']];
 const ZONE_COUNT=[0,40,40,38,34];
@@ -143,28 +143,28 @@ const MALL=[['lvl1',1],['lvl10',1],['xpRing',1],['dropCharm',1],['autoHp',1],['a
 
 /* ---------- Görevler ---------- */
 const QUESTS=[
-  {t:'Kurt Avı',d:'Gri kurtlar köyün tarlalarına dadandı. Bambu Ormanı\'nda 8 tanesini avla.',type:'kill',key:'kurt',n:8,xp:300,gold:500,mats:{hp1:10,mp1:10}},
+  {t:'Kurt Avı',d:'Gri kurtlar köyün tarlalarına dadandı. Kadim Orman\'da 8 tanesini avla.',type:'kill',key:'kurt',n:8,xp:300,gold:500,mats:{hp1:10,mp1:10}},
   {t:'Bilgenin Sınavı',d:'Güçlenmeden ormanın derinine gitme. 5. seviyeye ulaş.',type:'level',n:5,xp:400,gold:800,mats:{elxA:1}},
-  {t:'Domuz Sürüsü',d:'Yaban domuzları bambu filizlerini kökünden söküyor. 10 tanesini durdur.',type:'kill',key:'domuz',n:10,xp:900,gold:1000,item:1},
+  {t:'Tilki Sürüsü',d:'Kızıl tilkiler köyün kümeslerine dadandı. Ormanda 10 tanesini durdur.',type:'kill',key:'domuz',n:10,xp:900,gold:1000,item:1},
   {t:'Demirci ile Tanış',d:'Usta Bora\'ya git ve herhangi bir eşyanı +2\'ye yükselt.',type:'upgrade',n:2,xp:1200,gold:1500,mats:{soul:2}},
   {t:'Lanetli Taşlar',d:'Gökten mor ışıklı taşlar düştü. Yanlarında canavarlar doğuyor. 2 tanesini parçala.',type:'stone',n:2,xp:2000,gold:2000,mats:{soul:3}},
-  {t:'Bambu Ruhları',d:'Ormanın ruhları öfkeli. 12 Bambu Ruhu\'nu dinlendir.',type:'kill',key:'bambu',n:12,xp:3500,gold:2500,item:1},
-  {t:'Ayı Mağarası',d:'Ormanın kenarındaki ayılar oduncuları kovaladı. 8 Orman Ayısı avla.',type:'kill',key:'ayi',n:8,xp:5000,gold:3000,mats:{hp2:10}},
+  {t:'Orman Ruhları',d:'Ormanın ruhları öfkeli. 12 Orman Ruhu\'nu dinlendir.',type:'kill',key:'bambu',n:12,xp:3500,gold:2500,item:1},
+  {t:'Kara Sürü',d:'Ormanın kenarındaki kara kurtlar oduncuları kovaladı. 8 Kara Kurt avla.',type:'kill',key:'ayi',n:8,xp:5000,gold:3000,mats:{hp2:10}},
   {t:'Sürünün Efendisi',d:'Kurtları yöneten beyaz yeleli dev kurt ormanın kuzeydoğusunda dolaşıyor. Onu yen.',type:'kill',key:'kurtlider',n:1,xp:8000,gold:6000,item:2,mats:{scale:1}},
   {t:'Yol Kesiciler',d:'Kızıl Tepeler\'de haydutlar kervanları soyuyor. 15 haydudu temizle.',type:'kill',key:'haydut',n:15,xp:12000,gold:6000},
   {t:'Taş Kalpler',d:'Kaya golemleri yolu kapatıyor. 12 tanesini parçala.',type:'kill',key:'golem',n:12,xp:16000,gold:7000,mats:{soul:4}},
-  {t:'Kızıl Pençe',d:'Kızıl kaplanlar avcıları avlıyor. 12 tanesini durdur.',type:'kill',key:'kaplan',n:12,xp:21000,gold:8000,item:2},
+  {t:'Kızıl Pençe',d:'Kızıl çakallar avcıları avlıyor. 12 tanesini durdur.',type:'kill',key:'kaplan',n:12,xp:21000,gold:8000,item:2},
   {t:'Taşları Sustur',d:'Taşlar çoğalıyor. 4 lanetli taşı daha parçala.',type:'stone',n:4,xp:26000,gold:9000,mats:{soul:6,bless:1}},
   {t:'Okçu Pususu',d:'Tepelerin sırtında okçular pusu kurdu. 15 Haydut Okçusu\'nu indir.',type:'kill',key:'okcu',n:15,xp:32000,gold:10000},
   {t:'Reisin Sonu',d:'Haydutların reisi tepelerin güneybatısında kamp kurdu. Onu indir.',type:'kill',key:'reis',n:1,xp:45000,gold:20000,item:2,mats:{scale:2}},
   {t:'Huzursuz Ruhlar',d:'Bataklıkta boğulanların ruhları uyandı. 20 hayaleti dinlendir.',type:'kill',key:'hayalet',n:20,xp:60000,gold:15000},
-  {t:'Zehirli Su',d:'Zehirli kurbağalar suyu bozuyor. 18 tanesini temizle.',type:'kill',key:'kurbaga',n:18,xp:75000,gold:17000,mats:{hp2:20,mp2:20}},
+  {t:'Çürük Su',d:'Gulyabaniler bataklığın suyunu zehirliyor. 18 tanesini temizle.',type:'kill',key:'kurbaga',n:18,xp:75000,gold:17000,mats:{hp2:20,mp2:20}},
   {t:'Gölgelerin Efendisi',d:'Gölge iblisleri bataklıktan köye doğru ilerliyor. 18 tanesini yok et.',type:'kill',key:'iblis',n:18,xp:95000,gold:20000,item:2},
-  {t:'Cadının Laneti',d:'Taşları çağıran büyüyü Bataklık Cadısı yapıyor. Kuzeydoğudaki kulübesinde onu bul.',type:'kill',key:'cadi',n:1,xp:130000,gold:40000,item:3,mats:{scale:3}},
+  {t:'Kahinin Laneti',d:'Taşları çağıran büyüyü Gölge Kahini yapıyor. Bataklığın kuzeydoğusunda onu bul.',type:'kill',key:'cadi',n:1,xp:130000,gold:40000,item:3,mats:{scale:3}},
   {t:'Küllerin İçinden',d:'Kül Diyarı\'nda golemler lavdan doğuyor. 20 Kül Golemi\'ni parçala.',type:'kill',key:'kulgolem',n:20,xp:170000,gold:30000},
   {t:'Alev Dansı',d:'Alev ruhları dağın eteklerini yakıyor. 20 tanesini söndür.',type:'kill',key:'alev',n:20,xp:210000,gold:35000,mats:{soul:10}},
-  {t:'Kara Şövalyeler',d:'Ejderin muhafızları kara zırhlar giyiyor. 20 Kara Şövalye\'yi yen.',type:'kill',key:'sovalye',n:20,xp:260000,gold:40000,item:3},
-  {t:'Kara Kanatlar',d:'Bütün bunların kaynağı Kara Ejder. Kül Diyarı\'nın güneydoğu köşesinde onu bul ve vadiyi kurtar.',type:'kill',key:'ejder',n:1,xp:500000,gold:150000,item:3,mats:{scale:5,boxD:2}},
+  {t:'Kara Şövalyeler',d:'Titanın muhafızları kara zırhlar giyiyor. 20 Kara Şövalye\'yi yen.',type:'kill',key:'sovalye',n:20,xp:260000,gold:40000,item:3},
+  {t:'Lavdan Doğan',d:'Bütün bunların kaynağı Kül Titanı. Kül Diyarı\'nın güneydoğu köşesinde onu bul ve vadiyi kurtar.',type:'kill',key:'ejder',n:1,xp:500000,gold:150000,item:3,mats:{scale:5,boxD:2}},
 ];
 function dailyQuest(){const z=clamp(Math.ceil((P.lvl+1)/15),1,4);const r=(P.daily||0)%2;
   return r===0?{t:'Taş Bekçisi',d:'Vadi hâlâ taşlarla dolu. 3 Lanet Taşı parçala.',type:'stone',n:3,xp:Math.round(need(P.lvl)*.35),gold:3000+P.lvl*300,mats:{soul:4},rep:1}
