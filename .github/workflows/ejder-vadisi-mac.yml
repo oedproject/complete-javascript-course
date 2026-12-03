@@ -1,0 +1,54 @@
+# Ejder Vadisi Mac uygulamasını derler ve "ejder-vadisi-mac" sürümüne (Releases) yükler.
+name: Ejder Vadisi Mac
+
+on:
+  push:
+    branches: [claude/awesome-faraday-4pv7o8]
+    paths: ['ejder-vadisi/**', '.github/workflows/ejder-vadisi-mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ejder-vadisi-mac
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: ejder-vadisi/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - name: Uygulamayı derle (Apple Silicon + Intel)
+        run: npx electron-builder --mac dir --universal --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: İmzala (ad-hoc), ZIP ve DMG oluştur
+        run: |
+          APP="dist/mac-universal/Ejder Vadisi.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep "$APP"
+          ditto -c -k --keepParent "$APP" "dist/Ejder-Vadisi-Mac.zip"
+          mkdir -p dist/dmg && cp -R "$APP" dist/dmg/ && ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "Ejder Vadisi" -srcfolder dist/dmg -ov -format UDZO "dist/Ejder-Vadisi-Mac.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ejder-Vadisi-Mac
+          path: |
+            ejder-vadisi/desktop/dist/Ejder-Vadisi-Mac.dmg
+            ejder-vadisi/desktop/dist/Ejder-Vadisi-Mac.zip
+      - name: Releases sayfasına yükle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ejder-vadisi-mac --yes --cleanup-tag || true
+          gh release create ejder-vadisi-mac dist/Ejder-Vadisi-Mac.dmg dist/Ejder-Vadisi-Mac.zip \
+            --target "$GITHUB_SHA" --prerelease --title "Ejder Vadisi — Mac" \
+            --notes "Mac uygulaması (Apple Silicon ve Intel). DMG'yi aç, Ejder Vadisi'ni Uygulamalar klasörüne sürükle. İlk açılışta: Sistem Ayarları → Gizlilik ve Güvenlik → 'Yine de Aç'."
