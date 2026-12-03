@@ -1,0 +1,30 @@
+{
+  "name": "ejder-vadisi",
+  "productName": "Ejder Vadisi",
+  "version": "1.0.0",
+  "description": "Ejder Vadisi — 3D aksiyon RPG (masaüstü)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "mac": "electron-builder --mac dir --universal"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.ejdervadisi.oyun",
+    "productName": "Ejder Vadisi",
+    "files": ["main.js", "package.json"],
+    "extraResources": [
+      { "from": "..", "to": "game", "filter": ["index.html", "js/**/*", "vendor/**/*", "assets/**/*"] }
+    ],
+    "mac": {
+      "category": "public.app-category.role-playing-games",
+      "icon": "icon.png",
+      "identity": null,
+      "darkModeSupport": true
+    }
+  }
+}

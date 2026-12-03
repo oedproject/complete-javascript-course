@@ -54,10 +54,21 @@ async function loadAssets(onP){
     ['roofT','ph/clay_roof_tiles_02_diff.jpg',1],['roofN','ph/clay_roof_tiles_02_nor.jpg',0],['wallT','ph/plastered_stone_wall_diff.jpg',1],['wallN','ph/plastered_stone_wall_nor.jpg',0],
     ['woodT','ph/medieval_wood_diff.jpg',1],['woodN','ph/medieval_wood_nor.jpg',0],['cobT','ph/cobblestone_floor_01_diff.jpg',1],['cobN','ph/cobblestone_floor_01_nor.jpg',0],['waterN','waternormals.jpg',0]];
   let n=0;const tot=J.length+TX.length+1;const step=()=>onP&&onP(++n/tot);
-  await Promise.all([...J.map(async([k,f])=>{AS[k]=await gl.loadAsync('assets/'+f);step();}),
+  await Promise.all([...J.map(async([k,f])=>{AS[k]=await loadGL(gl,'assets/'+f);step();}),
     ...TX.map(async([k,f,srgb])=>{const t=await tl.loadAsync('assets/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;AS[k]=t;step();}),
     (async()=>{const r=await fetch('assets/quarry_01_1k.json');const bin=Uint8Array.from(atob((await r.json()).hdr),c=>c.charCodeAt(0));const ld=new THREE.RGBELoader();const d=ld.parse(bin.buffer);const t=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=true;t.needsUpdate=true;AS.hdr=t;AS.hdr.mapping=THREE.EquirectangularReflectionMapping;step();})()]);
 }
+/* glTF JSON → bellekte GLB: data: adreslerini fetch etmeden çöz (Artifact görüntüleyicisi ve file:// için) */
+const b64=s=>{const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;};
+async function loadGL(gl,url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const j=await r.json();
+  const buf=j.buffers&&j.buffers[0];let bin=new Uint8Array(0);
+  if(buf&&buf.uri&&buf.uri.startsWith('data:')){bin=b64(buf.uri.slice(buf.uri.indexOf(',')+1));delete buf.uri;}
+  const enc=new TextEncoder().encode(JSON.stringify(j));const jl=(enc.length+3)&~3,bl=(bin.length+3)&~3;
+  const out=new Uint8Array(12+8+jl+(bl?8+bl:0));const dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(0x20,20,20+jl);out.set(enc,20);
+  if(bl){dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);}
+  return gl.parseAsync(out.buffer,url.slice(0,url.lastIndexOf('/')+1));}
 const firstMesh=gl=>{let m=null;gl.scene.traverse(o=>{if(!m&&o.isMesh)m=o;});return m;};
 /* Poly Haven (CC0) modelleri: parçaları dünya dönüşümüyle pişir */
 function parts(gl,opt={}){gl.scene.updateMatrixWorld(true);const out=[];gl.scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
@@ -511,8 +522,14 @@ async function init3D(onP){
   renderer.compile(scene,camera);onP&&onP(1);
 }
 let VW=innerWidth,VH=innerHeight,ODPR=1;
+/* akıcılık: kare süresine göre çözünürlüğü kendiliğinden ayarla (60 FPS hedefi) */
+let DYN=1,dynT=0,dynN=0,dynS=0,dynLast=0;
+function dynRes(){const t=performance.now();if(dynLast){const d=t-dynLast;if(d<250){dynS+=d;dynN++;}}dynLast=t;
+  if(t-dynT<1200||dynN<20)return;const avg=dynS/dynN;dynT=t;dynS=dynN=0;let nd=DYN;
+  if(avg>20.5)nd=Math.max(.5,DYN-(avg>30?.15:.08));else if(avg<14.5&&DYN<1)nd=Math.min(1,DYN+.05);
+  if(nd!==DYN){DYN=nd;resize3D();}window.EV_FPS=Math.round(1000/avg);}
 function resize3D(){VW=innerWidth;VH=innerHeight;ODPR=Math.min(2,devicePixelRatio||1);const cv=document.getElementById('cv');cv.width=VW*ODPR;cv.height=VH*ODPR;
-  if(renderer){const dpr=Math.min(devicePixelRatio||1,Q.dpr);renderer.setPixelRatio(dpr);renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();if(composer){composer.setPixelRatio(dpr);composer.setSize(VW,VH);}}}
+  if(renderer){const dpr=Math.max(.5,Math.min(devicePixelRatio||1,Q.dpr)*DYN);renderer.setPixelRatio(dpr);renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();if(composer){composer.setPixelRatio(dpr);composer.setSize(VW,VH);}}}
 addEventListener('resize',resize3D);
 
 /* --- kare çizimi --- */
@@ -520,7 +537,7 @@ const _v=new THREE.Vector3();
 function scr(x,h,z){_v.set(x,h,z).project(camera);if(_v.z>1)return null;return[(_v.x+1)/2*VW,(1-_v.y)/2*VH];}
 const FOGD=[.009,.011,.0085,.02,.016],FOGC=['#c4d0d8','#b8ccc8','#e0ccb0','#8a9a94','#6a4a3a'];
 let lastNow=0,dayLight=1;const _sunDir=new THREE.Vector3(),_fc=new THREE.Color(),_fc2=new THREE.Color();
-function render3D(){
+function render3D(){dynRes();
   if(!renderer)return;frameNo++;const fdt=Math.max(1e-3,Math.min(.1,now-lastNow));lastNow=now;WIND.value=now;
   if(pModelCls!==P.cls)buildPlayer();
   const px=R.x*K,pz=R.y*K,py=hAt(R.x,R.y);const mounted=R.mounted&&P.perm&&P.perm.mount;

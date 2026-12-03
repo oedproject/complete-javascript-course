@@ -3274,8 +3274,10 @@ class GLTFParser {
 
 			sourceURI = parser.getDependency( 'bufferView', sourceDef.bufferView ).then( function ( bufferView ) {
 
-				isObjectURL = true;
 				const blob = new Blob( [ bufferView ], { type: sourceDef.mimeType } );
+				// Ejder Vadisi: fetch(blob:) gerektirmeden çöz (katı CSP altında da çalışır)
+				if ( loader.isImageBitmapLoader === true ) return { blob };
+				isObjectURL = true;
 				sourceURI = URL.createObjectURL( blob );
 				return sourceURI;
 
@@ -3303,6 +3305,13 @@ class GLTFParser {
 						resolve( texture );
 
 					};
+
+				}
+
+				if ( sourceURI && sourceURI.blob ) {
+
+					createImageBitmap( sourceURI.blob, Object.assign( { colorSpaceConversion: 'none' }, loader.options ) ).then( onLoad, reject );
+					return;
 
 				}
 
